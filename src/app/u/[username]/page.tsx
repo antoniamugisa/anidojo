@@ -84,7 +84,7 @@ async function Overview({ id, favorites, username }: { id: string; favorites: { 
         <div className="section-title"><h2>Recent activity</h2><Link href={`/u/${username}?tab=diary`} className="eyebrow hover:text-cream">All</Link></div>
         {recent.length ? (
           <PosterGrid items={recent.map((l) => l.anime).filter((a, i, all) => all.findIndex((b) => b.id === a.id) === i)}
-            label={(a) => <p className="mt-1 text-xs tracking-widest text-flame">{stars(recent.find((l) => l.anime.id === a.id)?.rating)}</p>} />
+            label={(a) => <p className="text-xs tracking-widest text-flame">{stars(recent.find((l) => l.anime.id === a.id)?.rating)}</p>} />
         ) : <p className="text-sm text-muted">Nothing logged yet.</p>}
       </section>
       <section>

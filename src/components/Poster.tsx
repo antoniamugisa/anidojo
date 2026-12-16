@@ -18,12 +18,16 @@ export default function Poster({ anime, sizes = '(min-width: 1024px) 180px, 30vw
   );
 }
 
+// Every grid shows the title under the poster; `label` adds a line below it (a rating, a username).
 export function PosterGrid({ items, cols = 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6', label }: { items: A[]; cols?: string; label?: (a: A) => React.ReactNode }) {
   return (
-    <ul className={`grid gap-3 ${cols}`}>
+    <ul className={`grid gap-x-3 gap-y-5 ${cols}`}>
       {items.map((a, i) => (
         <li key={a.id}>
-          <Poster anime={a} priority={i < 6}>{label?.(a)}</Poster>
+          <Poster anime={a} priority={i < 6}>
+            <p className="mt-2 line-clamp-2 text-xs leading-snug text-soft group-hover:text-cream">{a.title}</p>
+            {label?.(a)}
+          </Poster>
         </li>
       ))}
     </ul>

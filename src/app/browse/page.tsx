@@ -41,7 +41,7 @@ async function Results({ q, sort, page }: { q?: string; sort: Sort; page: number
   const href = (n: number) => `/browse?${new URLSearchParams({ ...(q ? { q } : { sort }), page: String(n) })}`;
   return (
     <>
-      <PosterGrid items={items} label={(a) => <p className="mt-1 truncate text-xs text-muted">{a.title}</p>} />
+      <PosterGrid items={items} />
       <nav className="mt-8 flex justify-between text-xs uppercase tracking-[0.14em]">
         {page > 1 ? <Link href={href(page - 1)} className="hover:text-flame">← Previous</Link> : <span />}
         {hasNext && <Link href={href(page + 1)} className="hover:text-flame">Next →</Link>}

@@ -44,3 +44,21 @@
   @apply mb-4 flex items-baseline justify-between border-b border-line pb-2;
   & > h2 { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0.03em; }
 }
+
+/* Hero montage: six slides, each on screen for a sixth of the cycle (fading in over 3%,
+   out over the next 3%) while it zooms out slowly. */
+.montage-slide {
+  opacity: 0;
+  animation: montage 36s linear infinite both;
+}
+@keyframes montage {
+  0% { opacity: 0; transform: scale(1.12); }
+  3% { opacity: 1; }
+  16.7% { opacity: 1; }
+  20% { opacity: 0; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .montage-slide { animation: none; }
+  .montage-slide:first-child { opacity: 1; }
+}
