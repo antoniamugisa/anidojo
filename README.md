@@ -1,102 +1,34 @@
-# AniDojo - Frontend Only
+# AniDojo
 
-Your ultimate anime tracking and discovery platform built with Next.js 15, React 19, and Tailwind CSS.
+A diary for anime. Log what you watch, rate it in half stars, write reviews, make ranked lists, follow people and see what they're watching. Letterboxd, for anime.
 
-## Features
+**Live:** https://anidojo.vercel.app (press “Try the demo” to look around without an account)
 
-- **Browse Anime**: Discover popular anime with detailed information
-- **Modern UI**: Clean, responsive design with dark theme
-- **Mock Data**: Pre-loaded with sample anime data for demonstration
-- **TypeScript**: Fully type-safe development experience
-- **Tailwind CSS**: Utility-first CSS framework for rapid styling
+## How it works
 
-## Tech Stack
+- **Next.js 16 App Router, server-first.** Every page is a Server Component. The only client components are the interactive bits: star rating, the log/review dialog, likes and the list reorderer (`src/components`).
+- **Every write is a server action** (`src/lib/actions.ts`). No Supabase code ships to the browser, and forms work before JavaScript loads.
+- **Anime data from AniList** (`src/lib/anilist.ts`), looked up by MyAnimeList id and kept in Next's data cache for a day: a cached lookup takes ~4 ms against ~300 ms uncached. Why AniList and not Jikan is in `docs/experiments.md`.
+- **Supabase for people and their data** (`supabase/migrations`). Library, diary logs (a log with text is a review), likes, comments, follows and lists. Row level security: everyone can read, you can only write your own rows. List order is a fractional position, so a drag-and-drop move writes one row.
 
-- **Next.js 15** - React framework with App Router
-- **React 19** - Latest React with concurrent features
-- **TypeScript** - Type-safe JavaScript
-- **Tailwind CSS** - Utility-first CSS framework
-- **Lucide React** - Beautiful icons
-- **Zustand** - State management (ready for future features)
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18 or higher
-- npm, yarn, pnpm, or bun
-
-### Installation
-
-1. Clone the repository
-2. Install dependencies:
+## Run it
 
 ```bash
 npm install
-# or
-yarn install
-# or
-pnpm install
-# or
-bun install
-```
-
-3. Start the development server:
-
-```bash
+cp .env.example .env.local   # fill in your Supabase project
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
+Apply `supabase/migrations/*.sql` to your project in order, then `npm run seed` for demo members.
 
-## Project Structure
+## Checks
 
-```
-src/
-├── app/                 # Next.js App Router pages
-│   ├── browse/         # Browse anime page
-│   ├── layout.tsx      # Root layout
-│   └── page.tsx        # Home page
-├── components/         # React components
-│   ├── Navbar.tsx     # Navigation component
-│   └── Providers.tsx  # App providers
-└── lib/               # Utility functions and data
-    ├── mockData.ts    # Sample anime data
-    └── utils.ts       # Helper utilities
-```
+| Command | What it proves |
+|---|---|
+| `npm run lint`, `npm run typecheck` | zero errors |
+| `npm run test:db` | row level security, run against the real migrations in PGlite with two users, plus the Supabase advisor checks |
+| `npm run test:e2e` | the whole loop in a browser: search, rate, log, review, list, diary, then a second member likes and comments |
 
-## Available Scripts
+CI runs lint, types, DB tests and a build on every pull request, and the end-to-end test against each Vercel deployment.
 
-- `npm run dev` - Start development server with Turbopack
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
-
-## Customization
-
-The app uses mock data located in `src/lib/mockData.ts`. You can easily modify this file to add more anime or change the existing data structure.
-
-## Deployment
-
-This is a frontend-only application that can be deployed to any static hosting service:
-
-- **Vercel** (recommended for Next.js)
-- **Netlify**
-- **GitHub Pages**
-- **AWS S3 + CloudFront**
-
-## Future Enhancements
-
-This frontend is designed to be easily extended with backend functionality:
-
-- User authentication
-- Database integration
-- Real-time features
-- API endpoints
-- User profiles and tracking
+`docs/baseline.md` and `docs/results.md` have the before and after numbers for the rebuild.

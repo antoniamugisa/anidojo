@@ -1,579 +1,64 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
 
-/* ============================================
-   ANIDOJO - MANGA/EDITORIAL DESIGN SYSTEM
-   ============================================ */
-
-/* Base Theme - Dark Only */
-:root {
-  /* Core Colors */
-  --ink: #0a0a0a;
-  --ink-light: #141414;
-  --ink-lighter: #1a1a1a;
-  --cream: #f5f0e8;
-  --cream-muted: #c9c4bc;
-  --cream-dark: #8a8580;
-  
-  /* Brand Colors - Refined */
-  --crimson: #B91C1C;
-  --crimson-bright: #DC2626;
-  --crimson-dark: #7F1D1D;
-  --jade: #059669;
-  --jade-bright: #10B981;
-  --jade-dark: #064E3B;
-  
-  /* Accent Colors */
-  --gold: #D97706;
-  --gold-bright: #F59E0B;
-  --violet: #7C3AED;
-  --cyan: #0891B2;
-  
-  /* Functional */
-  --border-subtle: rgba(245, 240, 232, 0.08);
-  --border-medium: rgba(245, 240, 232, 0.15);
-  --border-strong: rgba(245, 240, 232, 0.25);
-  --surface: rgba(255, 255, 255, 0.03);
-  --surface-hover: rgba(255, 255, 255, 0.06);
-  
-  /* Typography Scale */
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
-  
-  /* Spacing */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  
-  /* Shadows */
-  --shadow-ink: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --shadow-crimson: 0 4px 20px rgba(185, 28, 28, 0.3);
-  --shadow-jade: 0 4px 20px rgba(5, 150, 105, 0.3);
+@theme {
+  --color-ink: #0b0b0c;
+  --color-panel: #141416;
+  --color-raised: #1c1c1f;
+  --color-line: #26262a;
+  --color-cream: #f3ece0;
+  --color-muted: #8f8a82;
+  --color-soft: #c9c2b6;
+  --color-flame: #e2452b;
+  --color-ember: #f59e0b;
+  --font-display: var(--font-bebas), system-ui, sans-serif;
+  --font-sans: var(--font-dm), system-ui, sans-serif;
 }
 
-/* Base Styles */
-* {
-  border-color: var(--border-subtle);
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-ink text-cream font-sans antialiased; }
+  ::selection { @apply bg-flame text-white; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-flame; }
+  input, textarea, select {
+    @apply w-full rounded border border-line bg-raised px-3 py-2 text-sm text-cream placeholder:text-muted focus:border-flame focus:outline-none;
+  }
+  input[type='checkbox'] { @apply w-auto accent-flame; }
+  label { @apply text-xs uppercase tracking-[0.12em] text-muted; }
 }
 
-html {
-  scroll-behavior: smooth;
+@utility display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+}
+@utility eyebrow {
+  @apply text-xs uppercase tracking-[0.14em] text-muted;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded bg-flame px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-white transition hover:brightness-110 disabled:opacity-50;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded border border-line px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-cream transition hover:border-soft disabled:opacity-50;
+}
+@utility section-title {
+  @apply mb-4 flex items-baseline justify-between border-b border-line pb-2;
+  & > h2 { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0.03em; }
 }
 
-body {
-  background-color: var(--ink);
-  color: var(--cream);
-  font-family: var(--font-body), system-ui, sans-serif;
-  overflow-x: hidden;
-  width: 100%;
-  box-sizing: border-box;
-  line-height: 1.6;
-}
-
-/* Typography */
-.font-display {
-  font-family: var(--font-display), system-ui, sans-serif;
-  letter-spacing: 0.05em;
-  line-height: 1;
-}
-
-.font-body {
-  font-family: var(--font-body), system-ui, sans-serif;
-}
-
-/* Display Headings - Manga Style */
-h1, h2, h3, .heading {
-  font-family: var(--font-display), system-ui, sans-serif;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-/* ============================================
-   MANGA-INSPIRED UTILITIES
-   ============================================ */
-
-/* Halftone Pattern Overlay */
-.halftone {
-  position: relative;
-}
-
-.halftone::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, var(--cream) 1px, transparent 1px);
-  background-size: 4px 4px;
-  opacity: 0.03;
-  pointer-events: none;
-}
-
-/* Ink Texture Background */
-.ink-texture {
-  background-image: 
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-blend-mode: overlay;
-}
-
-/* Paper Grain */
-.paper-grain {
-  background-image: 
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23f5f0e8' opacity='0.02'/%3E%3C/svg%3E"),
-    linear-gradient(to bottom, transparent, rgba(10, 10, 10, 0.1));
-}
-
-/* Speed Lines Effect */
-.speed-lines {
-  background: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 2px,
-    rgba(245, 240, 232, 0.03) 2px,
-    rgba(245, 240, 232, 0.03) 4px
-  );
-}
-
-/* Ink Splash Border */
-.ink-border {
-  position: relative;
-}
-
-.ink-border::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--crimson) 20%,
-    var(--crimson) 80%,
-    transparent
-  );
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
-}
-
-.ink-border:hover::after {
-  transform: scaleX(1);
-}
-
-/* Manga Panel Card */
-.manga-panel {
-  background: var(--ink-light);
-  border: 2px solid var(--border-medium);
-  position: relative;
-  transition: all 0.2s ease;
-}
-
-.manga-panel::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  background: linear-gradient(135deg, var(--crimson), var(--jade));
+/* Hero montage: six slides, each on screen for a sixth of the cycle (fading in over 3%,
+   out over the next 3%) while it zooms out slowly. */
+.montage-slide {
   opacity: 0;
-  z-index: -1;
-  transition: opacity 0.2s ease;
+  animation: montage 36s linear infinite both;
 }
-
-.manga-panel:hover {
-  border-color: transparent;
-  transform: translateY(-2px);
+@keyframes montage {
+  0% { opacity: 0; transform: scale(1.12); }
+  3% { opacity: 1; }
+  16.7% { opacity: 1; }
+  20% { opacity: 0; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.02); }
 }
-
-.manga-panel:hover::before {
-  opacity: 1;
-}
-
-/* Editorial Divider */
-.editorial-divider {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 2rem 0;
-}
-
-.editorial-divider::before,
-.editorial-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--border-medium), transparent);
-}
-
-/* Rank Badge - Manga Style */
-.rank-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  color: var(--ink);
-  background: var(--cream);
-  width: 2.5rem;
-  height: 2.5rem;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-/* ============================================
-   BUTTON STYLES
-   ============================================ */
-
-.btn-primary {
-  background: var(--crimson);
-  color: var(--cream);
-  font-family: var(--font-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-sm);
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
-  transform: translateX(-100%);
-  transition: transform 0.4s ease;
-}
-
-.btn-primary:hover {
-  background: var(--crimson-bright);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-crimson);
-}
-
-.btn-primary:hover::before {
-  transform: translateX(100%);
-}
-
-.btn-secondary {
-  background: transparent;
-  color: var(--cream);
-  font-family: var(--font-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0.75rem 1.5rem;
-  border: 2px solid var(--border-medium);
-  border-radius: var(--radius-sm);
-  transition: all 0.2s ease;
-}
-
-.btn-secondary:hover {
-  border-color: var(--jade);
-  color: var(--jade-bright);
-  background: rgba(5, 150, 105, 0.1);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--cream-muted);
-  padding: 0.5rem 1rem;
-  transition: all 0.2s ease;
-}
-
-.btn-ghost:hover {
-  color: var(--cream);
-  background: var(--surface-hover);
-}
-
-/* ============================================
-   CARD STYLES
-   ============================================ */
-
-.card {
-  background: var(--ink-light);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  border-color: var(--border-medium);
-  background: var(--ink-lighter);
-}
-
-.card-editorial {
-  background: var(--ink-light);
-  border-left: 3px solid var(--crimson);
-  padding-left: 1.5rem;
-}
-
-.card-feature {
-  background: linear-gradient(135deg, var(--ink-light), var(--ink));
-  border: 1px solid var(--border-subtle);
-  position: relative;
-  overflow: hidden;
-}
-
-.card-feature::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--crimson), var(--jade));
-}
-
-/* ============================================
-   INPUT STYLES
-   ============================================ */
-
-.input {
-  background: var(--ink);
-  border: 1px solid var(--border-medium);
-  color: var(--cream);
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-sm);
-  transition: all 0.2s ease;
-}
-
-.input::placeholder {
-  color: var(--cream-dark);
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--crimson);
-  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.2);
-}
-
-/* ============================================
-   TAG/BADGE STYLES
-   ============================================ */
-
-.tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: var(--surface);
-  color: var(--cream-muted);
-  border-radius: var(--radius-sm);
-}
-
-.tag-crimson {
-  background: rgba(185, 28, 28, 0.2);
-  color: var(--crimson-bright);
-}
-
-.tag-jade {
-  background: rgba(5, 150, 105, 0.2);
-  color: var(--jade-bright);
-}
-
-.tag-gold {
-  background: rgba(217, 119, 6, 0.2);
-  color: var(--gold-bright);
-}
-
-/* ============================================
-   NAVIGATION STYLES
-   ============================================ */
-
-.nav-link {
-  font-family: var(--font-display);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--cream-muted);
-  position: relative;
-  padding: 0.5rem 0;
-  transition: color 0.2s ease;
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--crimson);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.3s ease;
-}
-
-.nav-link:hover {
-  color: var(--cream);
-}
-
-.nav-link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-.nav-link.active {
-  color: var(--crimson-bright);
-}
-
-.nav-link.active::after {
-  transform: scaleX(1);
-}
-
-/* ============================================
-   SECTION STYLES
-   ============================================ */
-
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.section-header h2 {
-  font-size: 1.5rem;
-  color: var(--cream);
-}
-
-.section-header::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, var(--border-medium), transparent);
-}
-
-/* ============================================
-   SCROLLBAR STYLES
-   ============================================ */
-
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--ink);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-medium);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
-}
-
-/* ============================================
-   ANIMATION UTILITIES
-   ============================================ */
-
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes ink-spread {
-  0% {
-    transform: scale(0);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(4);
-    opacity: 0;
-  }
-}
-
-.animate-slide-up {
-  animation: slide-up 0.4s ease-out;
-}
-
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out;
-}
-
-/* Stagger Animation Helper */
-.stagger-1 { animation-delay: 0.05s; }
-.stagger-2 { animation-delay: 0.1s; }
-.stagger-3 { animation-delay: 0.15s; }
-.stagger-4 { animation-delay: 0.2s; }
-.stagger-5 { animation-delay: 0.25s; }
-.stagger-6 { animation-delay: 0.3s; }
-
-/* ============================================
-   RESPONSIVE UTILITIES
-   ============================================ */
-
-@media (max-width: 768px) {
-  .font-display {
-    letter-spacing: 0.03em;
-  }
-  
-  h1 {
-    font-size: 2rem;
-  }
-  
-  h2 {
-    font-size: 1.5rem;
-  }
-}
-
-/* ============================================
-   SELECTION STYLES
-   ============================================ */
-
-::selection {
-  background: var(--crimson);
-  color: var(--cream);
-}
-
-/* ============================================
-   FOCUS STYLES
-   ============================================ */
-
-:focus-visible {
-  outline: 2px solid var(--crimson);
-  outline-offset: 2px;
-}
-
-/* ============================================
-   LOADING STATES
-   ============================================ */
-
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--ink-light) 0%,
-    var(--ink-lighter) 50%,
-    var(--ink-light) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
-}
-
-@keyframes skeleton-loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .montage-slide { animation: none; }
+  .montage-slide:first-child { opacity: 1; }
 }
