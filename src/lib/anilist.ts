@@ -129,3 +129,13 @@ export async function search(q: string, page = 1) {
   );
   return { items: cards(Page.media), hasNext: Page.pageInfo.hasNextPage };
 }
+
+// Up to 50 shows in one request, uncached. Used by the daily cover refresh.
+export async function getCards(ids: number[]) {
+  const { Page } = await gql<{ Page: { media: RawCard[] } }>(
+    `query($ids:[Int]){Page(perPage:50){media(idMal_in:$ids,type:ANIME){${CARD}}}}`,
+    { ids: ids.slice(0, 50) },
+    0,
+  );
+  return cards(Page.media);
+}
