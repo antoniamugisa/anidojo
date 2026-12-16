@@ -197,17 +197,21 @@ create policy "update own" on public.profiles for update to authenticated
 
 create policy "read" on public.anime for select using (true);
 
-create policy "read" on public.library for select using (true);
-create policy "write own" on public.library for all to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-
-create policy "read" on public.logs for select using (true);
-create policy "write own" on public.logs for all to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-
-create policy "read" on public.review_likes for select using (true);
-create policy "write own" on public.review_likes for all to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+-- Read: everyone. Write: only rows whose owner column is you. Separate insert,
+-- update and delete policies so no action has two permissive policies.
+do $$
+declare t text; col text;
+begin
+  for t, col in values
+    ('library', 'user_id'), ('logs', 'user_id'), ('review_likes', 'user_id'), ('follows', 'follower_id'),
+    ('lists', 'user_id'), ('list_likes', 'user_id')
+  loop
+    execute format('create policy "read" on public.%I for select using (true)', t);
+    execute format('create policy "insert own" on public.%I for insert to authenticated with check ((select auth.uid()) = %I)', t, col);
+    execute format('create policy "update own" on public.%I for update to authenticated using ((select auth.uid()) = %I) with check ((select auth.uid()) = %I)', t, col, col);
+    execute format('create policy "delete own" on public.%I for delete to authenticated using ((select auth.uid()) = %I)', t, col);
+  end loop;
+end $$;
 
 create policy "read" on public.review_comments for select using (true);
 create policy "insert own" on public.review_comments for insert to authenticated
@@ -219,22 +223,14 @@ create policy "delete own or on own review" on public.review_comments for delete
     or exists (select 1 from public.logs l where l.id = log_id and l.user_id = (select auth.uid()))
   );
 
-create policy "read" on public.follows for select using (true);
-create policy "write own" on public.follows for all to authenticated
-  using ((select auth.uid()) = follower_id) with check ((select auth.uid()) = follower_id);
-
-create policy "read" on public.lists for select using (true);
-create policy "write own" on public.lists for all to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-
 create policy "read" on public.list_items for select using (true);
-create policy "write own list" on public.list_items for all to authenticated
+create policy "insert to own list" on public.list_items for insert to authenticated
+  with check (exists (select 1 from public.lists l where l.id = list_id and l.user_id = (select auth.uid())));
+create policy "update on own list" on public.list_items for update to authenticated
   using (exists (select 1 from public.lists l where l.id = list_id and l.user_id = (select auth.uid())))
   with check (exists (select 1 from public.lists l where l.id = list_id and l.user_id = (select auth.uid())));
-
-create policy "read" on public.list_likes for select using (true);
-create policy "write own" on public.list_likes for all to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "delete from own list" on public.list_items for delete to authenticated
+  using (exists (select 1 from public.lists l where l.id = list_id and l.user_id = (select auth.uid())));
 
 -- Member stats per show. security_invoker so it obeys the caller's policies.
 create view public.anime_stats with (security_invoker = on) as

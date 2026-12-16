@@ -142,3 +142,9 @@ test('profiles: own profile only, at most 4 favourites', async () => {
   assert.equal((await as(A, `update public.profiles set bio = 'hi', favorites = '{5114,1535}' where id = $1`, [A])).affectedRows, 1);
   assert.ok(await blocked(A, `update public.profiles set favorites = '{1,2,3,4,5}' where id = $1`, [A]));
 });
+
+test('advisor checks report nothing (tests/db/advisors.sql)', async () => {
+  const sql = readFileSync('tests/db/advisors.sql', 'utf8').replace(/^set default_transaction_read_only.*$/m, '');
+  const { rows } = await db.query(sql);
+  assert.deepEqual(rows, []);
+});
