@@ -36,9 +36,9 @@ export default async function Profile({ params, searchParams }: Props) {
           <p className="text-sm text-muted">@{p.username}</p>
           {p.bio && <p className="mt-2 max-w-xl text-sm text-soft">{p.bio}</p>}
         </div>
-        <dl className="flex gap-6 text-center">
+        <dl className="grid w-full grid-cols-4 text-center sm:flex sm:w-auto sm:gap-6">
           {([['Watched', p.stats.completed], ['This year', p.stats.thisYear], ['Following', p.stats.following], ['Followers', p.stats.followers]] as const).map(([k, v]) => (
-            <div key={k}><dd className="display text-3xl">{v}</dd><dt className="eyebrow">{k}</dt></div>
+            <div key={k}><dd className="display text-3xl">{v}</dd><dt className="eyebrow whitespace-nowrap max-sm:text-[10px] max-sm:tracking-[0.06em]">{k}</dt></div>
           ))}
         </dl>
         {mine ? (
@@ -50,10 +50,10 @@ export default async function Profile({ params, searchParams }: Props) {
         ) : null}
       </header>
 
-      <nav className="mt-8 flex gap-6 overflow-x-auto border-b border-line text-xs uppercase tracking-[0.14em]">
+      <nav className="mt-8 flex gap-5 overflow-x-auto border-b border-line text-xs uppercase tracking-[0.1em] [scrollbar-width:none] sm:gap-6 sm:tracking-[0.14em]">
         {(Object.keys(TABS) as Tab[]).map((k) => (
           <Link key={k} href={`/u/${p.username}${k === 'profile' ? '' : `?tab=${k}`}`} aria-current={k === tab ? 'page' : undefined}
-            className={`-mb-px border-b-2 py-3 ${k === tab ? 'border-flame text-cream' : 'border-transparent text-muted hover:text-cream'}`}>
+            className={`-mb-px shrink-0 border-b-2 py-3 ${k === tab ? 'border-flame text-cream' : 'border-transparent text-muted hover:text-cream'}`}>
             {TABS[k]}
           </Link>
         ))}
@@ -108,11 +108,14 @@ async function Diary({ id }: { id: string }) {
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id} className="border-t border-line">
-                  <td className="display w-12 py-2 text-2xl text-muted">{Number(e.watched_on.slice(8))}</td>
-                  <td className="w-12 py-2"><div className="w-8"><Poster anime={e.anime} sizes="32px" /></div></td>
-                  <td className="truncate py-2 pl-3"><Link href={`/anime/${e.anime.id}`} className="font-semibold hover:text-flame">{e.anime.title}</Link> <span className="text-muted">{e.anime.year}</span></td>
+                  <td className="display w-9 py-2 text-2xl text-muted sm:w-12">{Number(e.watched_on.slice(8))}</td>
+                  <td className="w-10 py-2 sm:w-12"><div className="w-8"><Poster anime={e.anime} sizes="32px" /></div></td>
+                  <td className="py-2 pl-3">
+                    <p className="truncate"><Link href={`/anime/${e.anime.id}`} className="font-semibold hover:text-flame">{e.anime.title}</Link> <span className="text-muted">{e.anime.year}</span></p>
+                    <p className="text-xs tracking-widest text-flame sm:hidden">{stars(e.rating)}</p>
+                  </td>
                   <td className="hidden w-28 py-2 tracking-widest text-flame sm:table-cell">{stars(e.rating)}</td>
-                  <td className="w-20 py-2 text-right text-xs text-muted">
+                  <td className="w-16 py-2 text-right text-xs text-muted sm:w-20">
                     {e.rewatch && <span title="Rewatch">↻ </span>}
                     {e.review && <Link href={`/review/${e.id}`} className="hover:text-cream">Review</Link>}
                   </td>

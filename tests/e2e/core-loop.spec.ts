@@ -102,3 +102,19 @@ test('anonymous visitors can browse but are asked to sign in to log', async ({ p
   await page.goto('/anime/5114');
   await expect(page.getByRole('link', { name: 'Sign in to log, rate or review' })).toBeVisible();
 });
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('no page scrolls sideways, and the log panel comes before the synopsis', async ({ page }) => {
+    for (const path of ['/', '/browse', '/anime/5114', '/lists', '/u/ren', '/u/ren?tab=diary', '/u/ren?tab=lists', '/signin']) {
+      await page.goto(path);
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(width, path).toBeLessThanOrEqual(375);
+    }
+    await page.goto('/anime/5114');
+    const panel = await page.getByRole('link', { name: 'Sign in to log, rate or review' }).boundingBox();
+    const synopsis = await page.getByText('Law of Equivalent Exchange').first().boundingBox();
+    expect(panel!.y).toBeLessThan(synopsis!.y);
+  });
+});

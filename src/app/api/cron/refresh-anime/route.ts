@@ -1,13 +1,11 @@
 import { getCards } from '@/lib/anilist';
+import { fromCron } from '@/lib/cron';
 import { admin } from '@/lib/supabase';
 
 // Daily (vercel.json): refresh the 50 saved shows that have gone longest without
 // an update, so diaries and lists pick up new covers, banners and titles.
-// Vercel sends CRON_SECRET as a bearer token; anything else is turned away.
 export async function GET(request: Request) {
-  if (!process.env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
-    return new Response('Unauthorized', { status: 401 });
-  }
+  if (!fromCron(request)) return new Response('Unauthorized', { status: 401 });
   const db = admin();
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
   const { data: stale, error } = await db.from('anime').select('id').lt('updated_at', weekAgo).order('updated_at').limit(50);

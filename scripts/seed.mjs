@@ -2,14 +2,15 @@
 // lived-in site. Safe to rerun: users are matched by email, rows are upserted.
 // Usage: node --env-file=.env.local scripts/seed.mjs
 import { createClient } from '@supabase/supabase-js';
+import { DEMO, resetDemo } from '../src/lib/demo.ts';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-// The demo password is shown on the sign-in page; the other members' isn't.
+// The demo password stays on the server (the "Try the demo" button signs in with it).
 const { DEMO_PASSWORD, MEMBER_PASSWORD } = process.env;
 if (!DEMO_PASSWORD || !MEMBER_PASSWORD) throw new Error('Set DEMO_PASSWORD and MEMBER_PASSWORD');
 
 const PEOPLE = [
-  { email: 'demo@example.com', username: 'demo', display_name: 'Demo Viewer', bio: 'Try AniDojo with this account. Log something, rate it, make a list.' },
+  { email: DEMO.email, ...DEMO.profile },
   { email: 'mika@example.com', username: 'mika', display_name: 'Mika', bio: 'Shōnen apologist. Will defend long-runners.' },
   { email: 'ren@example.com', username: 'ren', display_name: 'Ren', bio: 'Mostly seinen and anything by Madhouse.' },
   { email: 'sora@example.com', username: 'sora', display_name: 'Sora', bio: 'Slice of life and sports. Cries at every finale.' },
@@ -63,11 +64,8 @@ for (const [who, logs] of Object.entries(LOGS)) {
   must(await sb.from('logs').insert(logs.map(([anime_id, rating, review, ago]) => ({ user_id, anime_id, rating, review, watched_on: daysAgo(ago), created_at: new Date(Date.now() - ago * 864e5).toISOString() }))));
   must(await sb.from('profiles').update({ favorites: logs.filter((l) => l[1] >= 9).map((l) => l[0]).slice(0, 4) }).eq('id', user_id));
 }
-// Reset the shared demo account (visitors and the end-to-end test write to it).
-must(await sb.from('logs').delete().eq('user_id', uid.demo));
-must(await sb.from('lists').delete().eq('user_id', uid.demo));
-must(await sb.from('library').delete().eq('user_id', uid.demo));
-must(await sb.from('library').upsert([52991, 1535].map((anime_id) => ({ user_id: uid.demo, anime_id, status: 'plan' }))));
+// The shared demo account starts empty; the nightly cron puts it back the same way.
+await resetDemo(sb, uid.demo);
 
 for (const [who, lists] of Object.entries(LISTS)) {
   must(await sb.from('lists').delete().eq('user_id', uid[who]));
@@ -77,11 +75,11 @@ for (const [who, lists] of Object.entries(LISTS)) {
   }
 }
 
-const follows = [['demo', 'mika'], ['demo', 'ren'], ['demo', 'sora'], ['mika', 'ren'], ['ren', 'sora'], ['sora', 'mika']];
+const follows = [['mika', 'ren'], ['ren', 'sora'], ['sora', 'mika']];
 must(await sb.from('follows').upsert(follows.map(([a, b]) => ({ follower_id: uid[a], followee_id: uid[b] }))));
 
 const reviews = must(await sb.from('logs').select('id, user_id').not('review', 'is', null));
-const likers = Object.values(uid);
+const likers = Object.entries(uid).filter(([name]) => name !== 'demo').map(([, id]) => id);
 must(await sb.from('review_likes').upsert(reviews.flatMap((r) => likers.filter((u) => u !== r.user_id).slice(0, 2).map((user_id) => ({ user_id, log_id: r.id })))));
 const fmab = reviews.find((r) => r.user_id === uid.mika);
 if (fmab) must(await sb.from('review_comments').insert({ log_id: fmab.id, user_id: uid.ren, body: 'Agreed. Greed’s last scene gets me every time.' }));

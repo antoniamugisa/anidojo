@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:db": "node --test tests/db/*.test.mjs",
     "test:e2e": "playwright test",
-    "seed": "node --env-file=.env.local scripts/seed.mjs"
+    "seed": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

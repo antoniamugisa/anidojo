@@ -34,24 +34,28 @@ export default async function AnimePage({ params }: Props) {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/40 to-ink" />
       </div>
 
-      <div className="relative mx-auto -mt-32 grid max-w-6xl gap-8 px-4 sm:-mt-44 sm:px-6 md:grid-cols-[200px_1fr] lg:grid-cols-[230px_1fr_260px]">
-        <div className="w-36 sm:w-48 md:w-full">
+      {/* Phones: poster, title, your panel, then the synopsis. Wider: poster | title + synopsis | panel. */}
+      <div className="relative mx-auto -mt-32 grid max-w-6xl gap-x-8 gap-y-6 px-4 [grid-template-areas:'poster''head''panel''body'] sm:-mt-44 sm:px-6 md:grid-cols-[200px_1fr] md:grid-rows-[auto_1fr] md:[grid-template-areas:'poster_head''poster_body''panel_panel'] lg:grid-cols-[230px_1fr_260px] lg:[grid-template-areas:'poster_head_panel''poster_body_panel']">
+        <div className="w-36 [grid-area:poster] sm:w-48 md:w-full">
           <Poster anime={a} priority sizes="(min-width: 768px) 230px, 192px" />
         </div>
 
-        <div className="md:pt-28">
+        <div className="[grid-area:head] md:pt-28">
           <h1 className="display text-5xl sm:text-7xl">{a.title}</h1>
           <p className="mt-3 text-sm text-muted">{meta.join(' · ')}</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {a.genres.map((g) => <li key={g} className="rounded-full border border-line px-2.5 py-0.5 text-[11px] uppercase tracking-[0.1em] text-muted">{g}</li>)}
           </ul>
-          <p className="mt-5 max-w-2xl whitespace-pre-line leading-relaxed text-soft">{a.synopsis}</p>
+        </div>
+
+        <div className="[grid-area:body]">
+          <p className="max-w-2xl whitespace-pre-line leading-relaxed text-soft">{a.synopsis}</p>
           {a.trailer && (
             <a href={`https://www.youtube.com/watch?v=${a.trailer}`} className="mt-4 inline-block text-xs uppercase tracking-[0.14em] text-flame hover:underline">▶ Watch trailer</a>
           )}
         </div>
 
-        <div className="md:col-span-2 lg:col-span-1 lg:pt-28">
+        <div className="[grid-area:panel] lg:pt-28">
           <Suspense fallback={<div className="h-80 animate-pulse rounded border border-line bg-panel" />}>
             <Panel anime={a} />
           </Suspense>
