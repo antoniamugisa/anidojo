@@ -4,8 +4,8 @@ import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const URL = process.env.SUPABASE_URL!;
+const ANON = process.env.SUPABASE_ANON_KEY!;
 
 // Per-request client that acts as the signed-in user (row level security applies).
 export const db = cache(async () => {

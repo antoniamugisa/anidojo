@@ -3,7 +3,7 @@
 // Usage: node --env-file=.env.local scripts/seed.mjs
 import { createClient } from '@supabase/supabase-js';
 
-const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 // The demo password is shown on the sign-in page; the other members' isn't.
 const { DEMO_PASSWORD, MEMBER_PASSWORD } = process.env;
 if (!DEMO_PASSWORD || !MEMBER_PASSWORD) throw new Error('Set DEMO_PASSWORD and MEMBER_PASSWORD');
