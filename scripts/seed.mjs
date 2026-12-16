@@ -63,6 +63,10 @@ for (const [who, logs] of Object.entries(LOGS)) {
   must(await sb.from('logs').insert(logs.map(([anime_id, rating, review, ago]) => ({ user_id, anime_id, rating, review, watched_on: daysAgo(ago), created_at: new Date(Date.now() - ago * 864e5).toISOString() }))));
   must(await sb.from('profiles').update({ favorites: logs.filter((l) => l[1] >= 9).map((l) => l[0]).slice(0, 4) }).eq('id', user_id));
 }
+// Reset the shared demo account (visitors and the end-to-end test write to it).
+must(await sb.from('logs').delete().eq('user_id', uid.demo));
+must(await sb.from('lists').delete().eq('user_id', uid.demo));
+must(await sb.from('library').delete().eq('user_id', uid.demo));
 must(await sb.from('library').upsert([52991, 1535].map((anime_id) => ({ user_id: uid.demo, anime_id, status: 'plan' }))));
 
 for (const [who, lists] of Object.entries(LISTS)) {

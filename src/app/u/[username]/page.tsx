@@ -104,15 +104,15 @@ async function Diary({ id }: { id: string }) {
       {[...months].map(([month, rows]) => (
         <section key={month}>
           <h2 className="display mb-2 text-2xl text-flame">{day(month + '-01', { month: 'long', year: 'numeric' })}</h2>
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id} className="border-t border-line">
                   <td className="display w-12 py-2 text-2xl text-muted">{Number(e.watched_on.slice(8))}</td>
-                  <td className="w-10 py-2"><div className="w-8"><Poster anime={e.anime} sizes="32px" /></div></td>
-                  <td className="py-2 pl-3"><Link href={`/anime/${e.anime.id}`} className="font-semibold hover:text-flame">{e.anime.title}</Link> <span className="text-muted">{e.anime.year}</span></td>
-                  <td className="hidden py-2 tracking-widest text-flame sm:table-cell">{stars(e.rating)}</td>
-                  <td className="py-2 text-right text-xs text-muted">
+                  <td className="w-12 py-2"><div className="w-8"><Poster anime={e.anime} sizes="32px" /></div></td>
+                  <td className="truncate py-2 pl-3"><Link href={`/anime/${e.anime.id}`} className="font-semibold hover:text-flame">{e.anime.title}</Link> <span className="text-muted">{e.anime.year}</span></td>
+                  <td className="hidden w-28 py-2 tracking-widest text-flame sm:table-cell">{stars(e.rating)}</td>
+                  <td className="w-20 py-2 text-right text-xs text-muted">
                     {e.rewatch && <span title="Rewatch">↻ </span>}
                     {e.review && <Link href={`/review/${e.id}`} className="hover:text-cream">Review</Link>}
                   </td>
