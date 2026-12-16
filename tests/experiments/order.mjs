@@ -8,7 +8,6 @@ create table frac_pos(list_id int, anime_id int, position float8, primary key(li
 create index on frac_pos(list_id,position);
 create table arr(list_id int primary key, anime_ids int[]);
 `);
-const ids=[...Array(N)].map((_,i)=>i+1);
 await db.exec(`insert into int_pos select 1, g, g from generate_series(1,${N}) g;
 insert into frac_pos select 1, g, g from generate_series(1,${N}) g;
 insert into arr values (1, array(select generate_series(1,${N})));`);

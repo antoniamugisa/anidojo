@@ -235,3 +235,13 @@ create policy "write own list" on public.list_items for all to authenticated
 create policy "read" on public.list_likes for select using (true);
 create policy "write own" on public.list_likes for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Member stats per show. security_invoker so it obeys the caller's policies.
+create view public.anime_stats with (security_invoker = on) as
+select anime_id,
+  count(*) filter (where status = 'completed')::int as watched,
+  count(*) filter (where liked)::int as likes,
+  round(avg(rating) / 2.0, 1) as avg_stars,
+  count(rating)::int as ratings
+from public.library
+group by anime_id;
