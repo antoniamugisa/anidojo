@@ -4,7 +4,7 @@ Before is `docs/baseline.md` (commit `6794e32`). After is the `rebuild` branch. 
 
 | Measure | Before | After |
 |---|---|---|
-| Lines of code (`cloc src`) | 12,003 in 39 files | **1,748 in 35 files** (−85%) |
+| Lines of code (`cloc src`) | 12,003 in 39 files | **1,878 in 40 files** (−84%) |
 | Runtime dependencies | 14 | **6** (next, react, react-dom, two Supabase packages, server-only) |
 | Unused code (knip) | 9 files, 7 deps, 18 exports | **none** |
 | `tsc --noEmit` | 22 errors | **0** |
