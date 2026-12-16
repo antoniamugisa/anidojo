@@ -5,12 +5,11 @@ import { useState } from 'react';
 // Half-star rating. Value is 1..10 (each point is half a star), 0 for none.
 export default function StarInput({ value, onChange, name, size = 26 }: { value: number; onChange?: (v: number) => void; name?: string; size?: number }) {
   const [hover, setHover] = useState(0);
-  const [own, setOwn] = useState(value);
-  const current = onChange ? value : own;
-  const set = (v: number) => {
-    const next = v === current ? 0 : v;
-    if (onChange) onChange(next);
-    else setOwn(next);
+  const [current, setCurrent] = useState(value);
+  const set = (v: number, toggle = true) => {
+    const next = toggle && v === current ? 0 : v;
+    setCurrent(next);
+    onChange?.(next);
   };
   const shown = hover || current;
   return (
@@ -23,8 +22,10 @@ export default function StarInput({ value, onChange, name, size = 26 }: { value:
       aria-valuenow={current / 2}
       aria-valuetext={current ? `${current / 2} stars` : 'No rating'}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(Math.min(10, current + 1)); }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); if (current) set(Math.max(1, current - 1)); }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(Math.min(10, current + 1), false); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); if (current) set(Math.max(1, current - 1), false); }
+        if (e.key === 'Home') { e.preventDefault(); set(0, false); }
+        if (e.key === 'End') { e.preventDefault(); set(10, false); }
       }}
       onMouseLeave={() => setHover(0)}
       className="inline-flex cursor-pointer select-none"

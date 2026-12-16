@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { browse } from '@/lib/anilist';
 import { feed, recentReviews } from '@/lib/data';
 import { getViewer } from '@/lib/supabase';
+import { signInDemo } from '@/lib/actions';
 import { PosterGrid } from '@/components/Poster';
 import ReviewCard from '@/components/ReviewCard';
 import { GridSkeleton } from '@/components/Skeleton';
@@ -26,8 +27,9 @@ export default async function Home() {
           <p className="mx-auto mt-3 max-w-md text-soft">Keep a diary of everything you watch. Rate it, review it, make lists, and follow friends to see what they think.</p>
           <div className="mt-6 flex justify-center gap-3">
             <Link href="/signin?mode=signup" className="btn">Create account</Link>
-            <Link href="/browse" className="btn-ghost">Browse anime</Link>
+            <form action={signInDemo}><button className="btn-ghost">Try the demo</button></form>
           </div>
+          <Link href="/browse" className="mt-4 inline-block text-xs uppercase tracking-[0.14em] text-muted hover:text-cream">or just browse →</Link>
         </header>
       )}
 

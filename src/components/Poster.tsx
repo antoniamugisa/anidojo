@@ -5,10 +5,10 @@ type A = { id: number; title: string; poster: string | null };
 
 export default function Poster({ anime, sizes = '(min-width: 1024px) 180px, 30vw', priority, children }: { anime: A; sizes?: string; priority?: boolean; children?: React.ReactNode }) {
   return (
-    <Link href={`/anime/${anime.id}`} className="group block" title={anime.title}>
+    <Link href={`/anime/${anime.id}`} className="group block" title={anime.title} aria-label={anime.title}>
       <div className="relative aspect-[2/3] overflow-hidden rounded border border-white/10 bg-raised transition group-hover:border-flame">
         {anime.poster ? (
-          <Image src={anime.poster} alt={anime.title} fill sizes={sizes} priority={priority} className="object-cover" />
+          <Image src={anime.poster} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
         ) : (
           <span className="display absolute inset-0 grid place-items-center p-2 text-center text-lg text-muted">{anime.title}</span>
         )}

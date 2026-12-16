@@ -22,6 +22,8 @@ export default function ActionPanel({ anime, entry, signedIn, favorite, lists, s
   const log = useRef<HTMLDialogElement>(null);
   const [listOpen, setListOpen] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
+  const saveRating = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [rating, setRating] = useState(entry?.rating ?? 0);
 
   if (!signedIn) {
     return (
@@ -56,8 +58,16 @@ export default function ActionPanel({ anime, entry, signedIn, favorite, lists, s
       </div>
 
       <div className="flex flex-col items-center gap-1 border-y border-line py-3">
-        <span className="eyebrow">{state?.rating ? 'Rated' : 'Rate'}</span>
-        <StarInput value={state?.rating ?? 0} onChange={(r) => update({ rating: r || null })} />
+        <span className="eyebrow">{rating ? 'Rated' : 'Rate'}</span>
+        <StarInput
+          value={entry?.rating ?? 0}
+          onChange={(r) => {
+            setRating(r);
+            // Save once the rating settles, not on every arrow key or click.
+            clearTimeout(saveRating.current);
+            saveRating.current = setTimeout(() => update({ rating: r || null }), 500);
+          }}
+        />
       </div>
 
       <button className="btn w-full" onClick={() => log.current?.showModal()}>Log or review</button>
@@ -119,7 +129,7 @@ export default function ActionPanel({ anime, entry, signedIn, favorite, lists, s
             </div>
             <div className="space-y-1">
               <span className="block text-xs uppercase tracking-[0.12em] text-muted">Rating</span>
-              <StarInput name="rating" value={state?.rating ?? 0} size={24} />
+              <StarInput key={rating} name="rating" value={rating} size={24} />
             </div>
           </div>
           <div className="space-y-1">

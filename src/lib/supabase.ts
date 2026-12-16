@@ -32,8 +32,11 @@ export type Viewer = { id: string; username: string; display_name: string | null
 
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const supabase = await db();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data } = await supabase.from('profiles').select('id, username, display_name, avatar_url').eq('id', user.id).single();
+  // getClaims verifies the session token locally when the project signs with
+  // asymmetric keys, and falls back to asking the auth server otherwise.
+  const { data: auth } = await supabase.auth.getClaims();
+  const id = auth?.claims.sub;
+  if (!id) return null;
+  const { data } = await supabase.from('profiles').select('id, username, display_name, avatar_url').eq('id', id).single();
   return data;
 });

@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { signIn, signUp } from '@/lib/actions';
+import { signIn, signInDemo, signUp } from '@/lib/actions';
 import { getViewer } from '@/lib/supabase';
 import Form, { Submit } from '@/components/Form';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ mode?: string; next?: string }> }) {
-  const { mode, next } = await searchParams;
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ mode?: string; next?: string; demo?: string }> }) {
+  const { mode, next, demo } = await searchParams;
   if (await getViewer()) redirect(next?.startsWith('/') && !next.startsWith('//') ? next : '/');
   const join = mode === 'signup';
   return (
@@ -32,6 +32,10 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         </div>
         <Submit className="btn w-full">{join ? 'Create account' : 'Sign in'}</Submit>
       </Form>
+      <form action={signInDemo} className="mt-4">
+        <button className="btn-ghost w-full">Just looking? Try the demo account</button>
+        {demo && <p role="alert" className="mt-2 text-sm text-flame">The demo account isn’t available right now.</p>}
+      </form>
       <p className="mt-6 text-center text-sm text-muted">
         {join ? 'Already have an account? ' : 'New here? '}
         <Link href={join ? '/signin' : '/signin?mode=signup'} className="text-flame hover:underline">{join ? 'Sign in' : 'Create an account'}</Link>

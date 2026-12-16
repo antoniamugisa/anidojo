@@ -35,6 +35,7 @@ test('log, rate, review, list, diary, then another member likes and comments', a
   // Rate 4.5 stars from the panel (9 of 10 half-stars) with the keyboard.
   const stars = page.getByRole('slider', { name: 'Rating' }).first();
   await stars.focus();
+  await stars.press('Home');
   for (let i = 0; i < 9; i++) await stars.press('ArrowRight');
   await expect(stars).toHaveAttribute('aria-valuenow', '4.5');
 
@@ -59,7 +60,8 @@ test('log, rate, review, list, diary, then another member likes and comments', a
   // Diary.
   await page.goto('/u/demo?tab=diary');
   await expect(page.getByRole('link', { name: 'Steins;Gate' }).first()).toBeVisible();
-  await page.getByRole('link', { name: 'Review' }).first().click();
+  await page.getByRole('link', { name: 'Review', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/review\//);
   await expect(page.getByText(review)).toBeVisible();
   const reviewUrl = page.url();
   await signOut(page);

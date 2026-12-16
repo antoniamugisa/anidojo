@@ -73,11 +73,9 @@ export async function saveLog(_: Result, form: FormData): Promise<Result> {
   const episodes = num(form, 'episodes') ?? 0;
   await cacheAnime(animeId);
 
-  const { error: libErr } = await supabase.from('library').upsert({
-    user_id: viewer.id, anime_id: animeId, status, episodes_watched: episodes, ...(rating ? { rating } : {}),
-  });
-  if (libErr) return { error: libErr.message };
-
+  const writes: PromiseLike<{ error: { message: string } | null }>[] = [
+    supabase.from('library').upsert({ user_id: viewer.id, anime_id: animeId, status, episodes_watched: episodes, ...(rating ? { rating } : {}) }),
+  ];
   // A diary entry is written when you finish something, rate it, or review it.
   if (status === 'completed' || rating || review) {
     const log = {
@@ -86,9 +84,10 @@ export async function saveLog(_: Result, form: FormData): Promise<Result> {
       rewatch: form.get('rewatch') === 'on', spoilers: form.get('spoilers') === 'on',
     };
     const id = str(form, 'log_id');
-    const { error } = id ? await supabase.from('logs').update(log).eq('id', id) : await supabase.from('logs').insert(log);
-    if (error) return { error: error.message };
+    writes.push(id ? supabase.from('logs').update(log).eq('id', id) : supabase.from('logs').insert(log));
   }
+  const failed = (await Promise.all(writes)).find((r) => r.error);
+  if (failed?.error) return { error: failed.error.message };
   revalidatePath(`/anime/${animeId}`);
   revalidatePath(`/u/${viewer.username}`);
   return {};
@@ -232,4 +231,11 @@ export async function saveProfile(_: Result, form: FormData): Promise<Result> {
   }).eq('id', viewer.id);
   if (error) return { error: error.code === '23505' ? 'That username is taken.' : error.message };
   redirect(`/u/${username}`);
+}
+
+// One-click demo for portfolio visitors. The password stays on the server.
+export async function signInDemo() {
+  const { error } = await (await db()).auth.signInWithPassword({ email: 'demo@example.com', password: process.env.DEMO_PASSWORD ?? '' });
+  if (error) redirect('/signin?demo=unavailable');
+  redirect('/anime/52991');
 }
