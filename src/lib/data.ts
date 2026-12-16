@@ -1,8 +1,8 @@
 import 'server-only';
 import { db } from './supabase';
 
-export type Person = { id: string; username: string; display_name: string | null; avatar_url: string | null };
-export type AnimeRef = { id: number; title: string; poster: string | null; year: number | null };
+type Person = { id: string; username: string; display_name: string | null; avatar_url: string | null };
+type AnimeRef = { id: number; title: string; poster: string | null; year: number | null };
 export type Status = 'watching' | 'completed' | 'plan' | 'on_hold' | 'dropped';
 export type LibraryEntry = { status: Status; episodes_watched: number; rating: number | null; liked: boolean };
 export type Log = {

@@ -10,7 +10,7 @@ type Item = List['items'][number];
 
 // New position is the midpoint of the neighbours at the drop point,
 // so a move writes one row (docs/experiments.md, experiment 3).
-export function positionFor(items: Item[], from: number, to: number) {
+function positionFor(items: Item[], from: number, to: number) {
   const rest = items.filter((_, i) => i !== from);
   const before = rest[to - 1]?.position;
   const after = rest[to]?.position;
