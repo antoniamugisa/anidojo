@@ -151,7 +151,7 @@ function Stats({ stats }: { stats: Props['stats'] }) {
   return (
     <p className="text-center text-xs text-muted">
       {stats.avg_stars ? <>Avg <b className="text-cream">{stats.avg_stars}★</b> from {stats.ratings} · </> : null}
-      {stats.watched} watched · {stats.likes} likes
+      {stats.watched} watched · {stats.likes} {stats.likes === 1 ? 'like' : 'likes'}
     </p>
   );
 }
