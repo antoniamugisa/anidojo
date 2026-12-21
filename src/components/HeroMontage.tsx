@@ -19,7 +19,7 @@ export default async function HeroMontage() {
           className="montage-slide absolute inset-0"
           style={{ animationDelay: `${i * SLIDE}s` }}
         >
-          <Image src={a.banner!} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
+          <Image src={a.banner!} alt="" fill unoptimized priority={i === 0} sizes="100vw" className="object-cover" />
         </div>
       ))}
       <div className="absolute inset-0 bg-gradient-to-b from-ink/50 via-ink/25 to-ink" />
