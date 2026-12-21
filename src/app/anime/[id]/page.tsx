@@ -30,7 +30,7 @@ export default async function AnimePage({ params }: Props) {
   return (
     <>
       <div className="relative h-56 overflow-hidden sm:h-80" style={{ background: a.color ?? undefined }}>
-        {a.banner && <Image src={a.banner} alt="" fill priority sizes="100vw" className="object-cover opacity-45 saturate-[.8]" />}
+        {a.banner && <Image src={a.banner} alt="" fill unoptimized priority sizes="100vw" className="object-cover opacity-45 saturate-[.8]" />}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/40 to-ink" />
       </div>
 

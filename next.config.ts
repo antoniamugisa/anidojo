@@ -2,11 +2,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   turbopack: { root: __dirname },
-  images: {
-    remotePatterns: [{ protocol: 'https', hostname: 's4.anilist.co' }],
-    formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 2678400,
-  },
+  // No Vercel image optimization: see src/lib/image-loader.ts. The widths are
+  // AniList's own cover sizes, so each srcset lists exactly those three files.
+  images: { loader: 'custom', loaderFile: './src/lib/image-loader.ts', imageSizes: [100, 230], deviceSizes: [460] },
 };
 
 export default nextConfig;

@@ -19,7 +19,7 @@ export default async function Home() {
           <Suspense fallback={null}>
           <HeroMontage />
         </Suspense>
-          <Image src="/logo.webp" alt="AniDojo" width={300} height={168} priority className="mx-auto" />
+          <Image src="/logo.webp" alt="AniDojo" unoptimized width={300} height={168} priority className="mx-auto" />
           <h1 className="display mt-4 text-4xl sm:text-5xl">What anime do you want to watch?</h1>
           <p className="mx-auto mt-3 max-w-md text-soft">Keep a diary of everything you watch. Rate it, review it, make lists, and follow friends to see what they think.</p>
           <div className="mt-6 flex justify-center gap-3">

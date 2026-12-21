@@ -10,7 +10,7 @@ export default function Nav() {
     <header className="sticky top-0 z-30 border-b border-line bg-ink/90 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs uppercase tracking-[0.1em] sm:gap-x-6 sm:tracking-[0.14em] text-muted sm:px-6">
         <Link href="/" aria-label="AniDojo home">
-          <Image src="/logo.webp" alt="AniDojo" width={68} height={38} priority className="w-14 sm:w-[68px]" />
+          <Image src="/logo.webp" alt="AniDojo" unoptimized width={68} height={38} priority className="w-14 sm:w-[68px]" />
         </Link>
         <Link href="/browse" className="hover:text-cream">Browse</Link>
         <Link href="/lists" className="hover:text-cream">Lists</Link>
